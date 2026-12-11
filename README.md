@@ -21,7 +21,7 @@ Flask, SQLite, Chroma, LangChain, Gemini API (Claude로 교체 가능), HTML/CSS
 ## 3. 실행 방법과 환경 변수
 
 Docker Desktop 이미지 안에서 개발하고 실행합니다. 패키지는 [requirements.txt](requirements.txt)에 모여 있고 빌드할 때 한 번에 설치됩니다.
-자세한 내용과 문제 해결은 [docs/setup.md](docs/setup.md).
+처음 세팅한다면 **[docs/setup-guide.md](docs/setup-guide.md)** 를 순서대로 따라 하세요 (설치, clone, .env, 실행, 문제 해결, git 습관).
 
 ```powershell
 # Windows PowerShell
