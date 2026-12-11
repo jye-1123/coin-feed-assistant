@@ -1,7 +1,6 @@
-"""HTML 화면 라우트."""
+"""HTML 화면 라우트 (과제 5. 필수 화면)."""
 from flask import Blueprint, abort, render_template, request
 
-from app import store
 from app.dummy_data import (
     DUMMY_KEYWORDS,
     DUMMY_MARKET,
@@ -12,6 +11,7 @@ from app.dummy_data import (
     sentiment_summary,
     sparkline_points,
 )
+from db import repository as repo
 
 bp = Blueprint("pages", __name__)
 
@@ -33,11 +33,14 @@ def krw_filter(value):
 
 @bp.get("/")
 def index():
-    posts = store.list_posts()
+    """게시글 목록 화면 (홈 피드)."""
+    posts = [repo.post_to_dict(p, with_comments=False) for p in repo.list_posts()]
+    today = repo.now_kst().date().isoformat()
     return render_template(
         "index.html",
-        groups=group_by_date(posts),
-        must_see=[p for p in posts if p["must_see"]][:3],
+        groups=group_by_date(posts, today=today),
+        today=today,
+        must_see=[p for p in posts if p["must_see"]][:3] or posts[:3],
         popular=popular_posts(posts),
         keywords=DUMMY_KEYWORDS,
         coins=mentioned_coins(posts),
@@ -47,11 +50,19 @@ def index():
     )
 
 
+@bp.get("/posts/new")
+def post_new():
+    """게시글 작성 화면."""
+    return render_template("post_new.html")
+
+
 @bp.get("/posts/<int:post_id>")
 def post_detail(post_id: int):
-    post = store.get_post(post_id)
+    """게시글 상세 화면."""
+    post = repo.get_post(post_id)
     if post is None:
         abort(404)
+    post = repo.post_to_dict(post)
     sort = request.args.get("sort", "latest")
     comments = sorted(post["comments"], key=lambda c: c["created_at"], reverse=(sort != "oldest"))
     return render_template("post_detail.html", post=post, comments=comments, sort=sort)

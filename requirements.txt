@@ -7,6 +7,9 @@
 flask>=3.1,<4
 python-dotenv>=1.2,<2
 
+# --- DB [Day 1, 사용 중]: 지금은 SQLite, 나중에 PostgreSQL로 옮길 수 있게 ORM 사용 ---
+sqlalchemy>=2.1,<3
+
 # --- 수집: 뉴스 RSS, 무료 API, 30분 주기 스케줄 [Day 2~, 아직 안 씀] ---
 requests>=2.34,<3
 feedparser>=6.0,<7

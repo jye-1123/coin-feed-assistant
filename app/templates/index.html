@@ -86,7 +86,7 @@
     </section>
 
     {# 5. 날짜별 속보 피드 #}
-    <section class="feed card" aria-label="뉴스 피드" data-today="2026-12-11">
+    <section class="feed card" aria-label="뉴스 피드" data-today="{{ today }}">
       {% for label, items in groups %}
       <div class="date-group">
         <h3 class="date-head">📅 {{ label }}</h3>
@@ -102,11 +102,13 @@
               {% if post.is_ai_summary %}<span class="ai-chip">✦ AI 번역·요약</span>{% endif %}
               {% if post.author != "collector" %}<span class="user-chip">사용자 분석 · {{ post.author }}</span>{% endif %}
               {{ coin_chips(post.coins) }}
+              {% for tag in post.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}
             </div>
             <div class="post-foot">
               <span class="react bullish" title="호재 반응">▲ 호재 {{ post.reactions.bullish }}</span>
               <span class="react bearish" title="악재 반응">▼ 악재 {{ post.reactions.bearish }}</span>
-              <a class="muted" href="/posts/{{ post.id }}#comments">💬 {{ post.comments|length }}</a>
+              <a class="muted" href="/posts/{{ post.id }}#comments">💬 {{ post.comment_count }}</a>
+              <span class="muted">{{ post.author }} · {{ post.created_at[5:10]|replace("-", ".") }} {{ post.created_at|hhmm }}</span>
               {% if post.source_url %}<a class="source" href="{{ post.source_url }}" target="_blank" rel="noopener">원문: {{ post.source }} ↗</a>{% endif %}
             </div>
           </div>

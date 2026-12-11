@@ -120,6 +120,7 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
 .user-chip { padding: 1px 8px; border-radius: 6px; background: #fff4e6; color: #d9480f; font-size: 0.75rem; }
 .coin-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 3px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
 .coin-dot { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--dark); color: #fff; font-size: 0.6rem; font-style: normal; }
+.tag { color: var(--muted); font-size: 0.78rem; }
 .post-foot { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 0.82rem; }
 .react.bullish { color: var(--bullish); }
 .react.bearish { color: var(--bearish); }
@@ -190,3 +191,12 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
 .chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
 .chat-form input { flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
 .chat-form button { padding: 8px 12px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+
+/* 글쓰기 */
+.write h1 { font-size: 1.4rem; margin: 10px 0 4px; }
+.write-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.write-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.write-form input, .write-form textarea, .write-form select { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; font-weight: 400; background: #fff; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+#ai-check-result { margin-top: -4px; }

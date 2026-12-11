@@ -355,7 +355,7 @@ cd C:\Claude\coin-feed-assistant
 docker compose exec web pytest
 ```
 
-**기대 결과**: `4 passed` (테스트가 늘어나면 숫자도 늘어남)
+**기대 결과**: `22 passed` (Day 1 기준, 테스트가 늘어나면 숫자도 늘어남)
 
 ### 4-4. 중지, 재시작, 백그라운드 실행 ✅ 검증됨
 
@@ -409,7 +409,31 @@ docker compose up
 docker compose build --no-cache
 ```
 
-### 4-9. 데이터 볼륨 초기화 ✅ 검증됨
+### 4-9. DB와 시드 데이터 ✅ 검증됨
+
+게시글·댓글·반응은 SQLite 파일(컨테이너 안 `/data/db/coin_feed.db`, `db-data` 볼륨)에 저장됩니다.
+
+- **처음 실행할 때 자동 시드**: DB가 비어 있으면 앱이 시작하면서 `data/seed/posts.json`의 더미 게시글 33개를 넣습니다. 따로 할 일은 없습니다.
+- **작성한 글과 댓글은 남습니다**: `docker compose down` 후 다시 `up`해도 그대로입니다 (볼륨에 저장).
+- 확인:
+
+```powershell
+docker compose exec web python -m db.seed
+```
+
+**기대 결과**: 이미 데이터가 있으면 `skipped: 33 posts already exist` (글을 더 썼다면 숫자가 더 큼).
+
+- **시드 상태로 되돌리기** (작성한 글·댓글·반응이 모두 지워짐):
+
+```powershell
+docker compose exec web python -m db.seed --reset
+```
+
+**기대 결과**: `seeded 33 posts`
+
+- **테이블 구조(스키마)가 바뀌는 업데이트를 받았을 때**: 지금은 자동 마이그레이션 도구가 없어서, 기존 DB 파일은 새 컬럼을 모릅니다. 4-10의 `docker compose down -v`로 볼륨을 지우고 다시 `up`하세요. 스키마가 바뀌는 PR에는 그렇게 적어 둡니다.
+
+### 4-10. 데이터 볼륨 초기화 ✅ 검증됨
 
 SQLite DB와 Chroma 벡터 저장소는 Docker 볼륨(`db-data`, `chroma-data`)에 저장되어, 컨테이너를 지워도 남습니다.
 **모두 지우고 처음부터** 시작하고 싶을 때만:
@@ -699,11 +723,12 @@ git stash pop      # 보관한 수정 내용 되돌리기
 - `docker compose config` 문법 검사 통과
 - `docker compose up --build`로 이미지 빌드 및 실행 (검증 환경 네트워크 때문에 빌드 시 프록시 인증서만 추가, 6-6 참고)
 - http://localhost:5000 응답 200
-- `docker compose exec web pytest` → 4 passed
+- `docker compose exec web pytest` → 22 passed (Day 1 기준)
 - 컨테이너 안에서 `langchain`, `langchain_google_genai`, `langchain_anthropic`, `langchain_chroma`, `chromadb`, `mcp`, `feedparser`, `apscheduler`, `requests` import 성공
 - 컨테이너 환경 변수 `DATABASE_PATH=/data/db/coin_feed.db`, `/data/db`, `/data/chroma` 볼륨 존재 확인
 - 레포 폴더에 `.env`가 있는 상태로 빌드해도 이미지 안에 `.env` 없음 확인
 - `.env`의 값이 실행할 때 컨테이너 환경 변수로 주입됨 확인
+- 자동 시드(33개), `docker compose down` 후 다시 `up`해도 작성한 글 유지, `python -m db.seed` 확인
 - `docker compose ps`, `restart`, `logs --tail`, `exec web bash`, `exec web pip list`, `docker volume ls` 동작 확인
 - `docker compose down -v`로 정리
 

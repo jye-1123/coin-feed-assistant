@@ -9,14 +9,15 @@
 - [x] 더미 데이터로 동작하는 홈 화면 (게이지, 피드, 챗봇 팝업 스텁)
 - [x] 전체 패키지 목록(requirements.txt)과 Docker 개발 환경
 - [x] 홈 피드 개편 (하이라이트, 인기 소식, 키워드 이슈, 필터, 날짜별 속보, 마켓)
-- [x] 게시글 상세 화면, 댓글 작성과 호재/악재 반응 (임시 메모리 저장)
+- [x] 게시글 상세 화면, 댓글 작성과 호재/악재 반응
 
 ## Day 1: 게시판 웹앱 기본 구현
 
-- [ ] SQLite 스키마 (`db/schema.sql`: posts, comments, tags, post_tags, prices)
-- [ ] seed data 30개 이상 (`data/seed/`) 과 적재 스크립트
-- [ ] API: 목록, 상세, 작성, 댓글
-- [ ] 화면: 목록(홈 피드), 상세, 작성
+- [x] SQLite 스키마 (SQLAlchemy `db/models.py`: posts, comments, tags, post_tags, post_coins)
+- [x] seed data 33개 (`data/seed/posts.json`), 시드 스크립트, 비어 있으면 자동 시드
+- [x] API: 목록, 상세, 작성, 댓글 (+ 반응). 입력 검증과 오류 응답
+- [x] 화면: 목록(홈 피드, 작성자·태그·작성일), 상세, 작성
+- [ ] prices 테이블은 시세 수집(Day 2 이후)과 함께
 - 확인: 목록, 상세, 작성, 댓글 API와 화면이 동작한다
 
 ## Day 2: LLM API 연결과 RAG 준비
@@ -52,6 +53,9 @@
 - 확인: 브라우저에서 Agent가 tool을 사용해 최종 제안을 만든다
 
 ## 과제 이후
+
+미뤄 둔 UI/UX 개선은 [backlog.md](backlog.md)에 모아 둡니다.
+
 
 - 30분 주기 실제 수집 안정화, 무료 API 한도 관리
 - 주식, 금, 은, 부동산으로 확장

@@ -3,7 +3,7 @@
 코인 뉴스 자동 수집, 번역·요약 피드와 RAG·MCP·Agent 챗봇
 
 > 과제 "AI 응용한 게시판 도우미" 개인 프로젝트입니다. 과제 원문은 [docs/assignment.md](docs/assignment.md)에 있습니다.
-> 현재 상태: **스캐폴딩 단계** (더미 데이터 홈 화면만 동작). 진행 상황은 [docs/roadmap.md](docs/roadmap.md).
+> 현재 상태: **Day 1 완료** (게시판 목록·상세·작성·댓글이 SQLite로 동작, AI 기능은 아직). 진행 상황은 [docs/roadmap.md](docs/roadmap.md).
 
 > 이 서비스의 요약, 번역, 호재/악재 분류는 참고용이며 투자 조언이 아닙니다.
 
@@ -47,26 +47,47 @@ python run.py
 
 | 화면 | 상태 |
 | --- | --- |
-| 홈 피드: 꼭 봐야 할 소식, 인기 소식, 키워드 이슈, 호재/악재 게이지, 필터, 날짜별 속보, 마켓 (`/`) | 더미 데이터로 동작 |
-| 게시글 상세: 본문, 호재/악재 반응, AI 요약·분석 버튼, 댓글 목록/정렬/작성 (`/posts/<id>`) | 더미 데이터 + 메모리 저장 (AI 버튼은 스텁) |
+| 홈 피드 = 게시글 목록 (`/`): 꼭 봐야 할 소식, 인기 소식, 키워드 이슈, 호재/악재 게이지, 필터, 날짜별 속보(제목, 작성자, 태그, 작성일), 마켓 | 동작 (키워드 이슈와 마켓 시세는 더미) |
+| 게시글 상세 (`/posts/<id>`): 본문, 호재/악재 반응, AI 요약·분석 버튼, 댓글 목록/정렬/작성 | 동작 (AI 버튼은 스텁) |
+| 게시글 작성 (`/posts/new`): 제목, 본문, 작성자, 의견, 태그, 코인 + "AI로 점검" | 저장 동작 (AI로 점검은 스텁) |
 | AI 도우미 팝업 (모든 화면) | UI만 (응답은 스텁) |
-| 게시글 작성 | 예정 |
 
 ## 5. API 목록
 
 | Method | Path | 역할 | 상태 |
 | --- | --- | --- | --- |
-| GET | /api/posts | 게시글 목록 | 더미 |
-| GET | /api/posts/<id> | 게시글 상세 | 더미 |
-| POST | /api/posts | 게시글 작성 | 501 |
-| POST | /api/posts/<id>/comments | 댓글 작성 | 임시 (메모리 저장) |
-| POST | /api/posts/<id>/reactions | 호재/악재 반응 (추가) | 임시 (메모리 저장) |
+| GET | /api/posts | 게시글 목록 (`?coin=`, `?tag=`, `?limit=`) | 동작 |
+| GET | /api/posts/<id> | 게시글 상세 + 댓글 | 동작 |
+| POST | /api/posts | 게시글 작성 | 동작 |
+| POST | /api/posts/<id>/comments | 댓글 작성 | 동작 |
+| POST | /api/posts/<id>/reactions | 호재/악재 반응 (추가) | 동작 |
 | POST | /api/rag/ask | 뉴스 기반 질의응답 | 501 |
 | POST | /api/agent/run | Agent 실행 | 501 |
 
 ## 6. 데이터 구조
 
-TODO. 초안은 [docs/architecture.md](docs/architecture.md#게시글-데이터-구조).
+SQLite + SQLAlchemy. 테이블은 `posts`, `comments`, `tags`, `post_tags`, `post_coins`이고, 자세한 컬럼은 [db/README.md](db/README.md).
+시드는 [data/seed/posts.json](data/seed/posts.json)의 더미 게시글 33개이며, DB가 비어 있으면 앱 시작 때 자동으로 들어갑니다.
+
+API 응답 예 (`GET /api/posts/3`, 일부):
+
+```json
+{
+  "id": 3,
+  "title": "대형 거래소 해킹 의혹, 일부 코인 출금 일시 중단",
+  "summary": "한 해외 거래소가 이상 출금을 감지해 ...",
+  "author": "collector",
+  "tags": ["거래소", "보안"],
+  "coins": ["BTC", "ETH", "XRP"],
+  "sentiment": "bearish",
+  "reactions": {"bullish": 12, "bearish": 340},
+  "source_url": "https://example.com/news/3",
+  "comments": [{"id": 1, "author": "student05", "body": "공지 원문도 같이 보면 좋겠네요.", "created_at": "2026-12-11T13:20:00"}],
+  "created_at": "2026-12-11T13:05:00"
+}
+```
+
+오류 응답은 `{"error": "invalid_input" | "not_found" | "not_implemented", "message": "한국어 설명"}` 형식입니다.
 
 ## 7. RAG 구현 방식
 

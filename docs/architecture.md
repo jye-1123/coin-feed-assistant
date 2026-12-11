@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Frontend | HTML + CSS + JavaScript (Jinja 템플릿) | fetch로 API 호출 |
 | Backend | Flask | |
-| Database | SQLite | `db/` |
+| Database | SQLite (SQLAlchemy ORM) | `db/`. 나중에 PostgreSQL로 이전 가능하게 ORM 사용 |
 | Vector Store | Chroma | 로컬 `chroma/` 폴더 (커밋 안 함) |
 | LLM 연동 | LangChain | 처음엔 Gemini 무료 API, 필요하면 Claude로 교체 |
 | 임베딩 | 한 모델로 고정 | 바꾸면 전체 재임베딩 필요 |
@@ -60,7 +60,7 @@
 | created_at | 기사 발행 시각 또는 작성 시각 | `coins` | 관련 코인 심볼 (필터, 코인 칩) |
 | | | `reactions` | 사용자 호재/악재 반응 수 |
 
-테이블: `posts`, `comments`, `tags`, `post_tags`, `prices`
+테이블: `posts`, `comments`, `tags`, `post_tags`, `post_coins` (+ 시세 수집 때 `prices`). 컬럼은 [db/README.md](../db/README.md).
 
 ### 필수 API
 
