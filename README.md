@@ -1,2 +1,100 @@
 # coin-feed-assistant
+
 코인 뉴스 자동 수집, 번역·요약 피드와 RAG·MCP·Agent 챗봇
+
+> 과제 "AI 응용한 게시판 도우미" 개인 프로젝트입니다. 과제 원문은 [docs/assignment.md](docs/assignment.md)에 있습니다.
+> 현재 상태: **스캐폴딩 단계** (더미 데이터 홈 화면만 동작). 진행 상황은 [docs/roadmap.md](docs/roadmap.md).
+
+> 이 서비스의 요약, 번역, 호재/악재 분류는 참고용이며 투자 조언이 아닙니다.
+
+## 1. 프로젝트 소개
+
+해외 코인 뉴스를 30분마다 모아 한국어로 번역·요약하고 호재/악재를 표시하는 뉴스 피드 게시판입니다.
+오른쪽 아래 AI 도우미에게 뉴스 내용(RAG)이나 시세·통계(MCP tool)를 물어볼 수 있고,
+분석글을 쓸 때 "AI로 점검"으로 중복 여부와 인용한 시세를 확인받을 수 있습니다.
+자세한 의도는 [docs/overview.md](docs/overview.md).
+
+## 2. 사용 기술
+
+Flask, SQLite, Chroma, LangChain, Gemini API (Claude로 교체 가능), HTML/CSS/JavaScript
+
+## 3. 실행 방법과 환경 변수
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env              # 값 채우기 (커밋 금지)
+python run.py                     # http://localhost:5000
+pytest                            # 테스트
+```
+
+환경 변수는 [.env.example](.env.example) 참고.
+
+## 4. 웹 화면 설명
+
+| 화면 | 상태 |
+| --- | --- |
+| 홈 피드 (호재/악재 게이지, 시세, 뉴스 카드) | 더미 데이터로 동작 |
+| AI 도우미 팝업 | UI만 (응답은 스텁) |
+| 게시글 상세 / 작성 | 예정 |
+
+## 5. API 목록
+
+| Method | Path | 역할 | 상태 |
+| --- | --- | --- | --- |
+| GET | /api/posts | 게시글 목록 | 더미 |
+| GET | /api/posts/<id> | 게시글 상세 | 더미 |
+| POST | /api/posts | 게시글 작성 | 501 |
+| POST | /api/posts/<id>/comments | 댓글 작성 | 501 |
+| POST | /api/rag/ask | 뉴스 기반 질의응답 | 501 |
+| POST | /api/agent/run | Agent 실행 | 501 |
+
+## 6. 데이터 구조
+
+TODO. 초안은 [docs/architecture.md](docs/architecture.md#게시글-데이터-구조).
+
+## 7. RAG 구현 방식
+
+TODO ([rag/](rag/))
+
+## 8. MCP tool 목록
+
+TODO ([mcp_server/](mcp_server/))
+
+## 9. Agent 처리 흐름
+
+TODO ([agent/](agent/))
+
+## 10. 통합 시나리오 실행 결과
+
+TODO ("AI로 점검")
+
+## 11. 테스트 질문 5개와 결과
+
+TODO
+
+## 12. 구현하며 배운 점
+
+TODO
+
+## 13. 한계점과 개선 아이디어
+
+TODO
+
+## 폴더 구조
+
+```text
+app/          Flask 웹 앱 (화면, API, 템플릿, 정적 파일)
+collector/    30분 주기 뉴스·시세 수집, 번역·요약·감성 분류
+db/           SQLite 스키마와 접근 코드
+data/seed/    게시글 seed data (30개 이상)
+rag/          게시글 → chunk → embedding → 검색 → 출처 있는 답변
+mcp_server/   게시판 기능을 MCP tool로 노출
+agent/        요청 분류, tool 선택, 반복 제어, 실행 로그
+tests/        pytest
+docs/         과제 원문, 개요, 아키텍처, 로드맵
+logs/         tool·Agent 실행 로그 (커밋 안 함)
+```
+
+각 폴더의 README.md에 역할과 과제 항목 매핑이 있습니다.

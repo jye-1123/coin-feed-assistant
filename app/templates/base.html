@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}코인 피드 도우미{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">코인 피드 도우미</a>
+    <nav>
+      <a href="/" class="active">피드</a>
+      <a href="#" title="Day 1에 추가">글쓰기</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="disclaimer">
+    이 사이트의 요약과 번역, 호재/악재 분류는 AI가 만든 참고용 정보이며 투자 조언이 아닙니다.
+    원문은 각 글의 링크에서 확인하세요.
+  </footer>
+
+  {% block chatbot %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

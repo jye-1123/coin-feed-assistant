@@ -1,0 +1,15 @@
+# Day 1: 웹 앱
+flask>=3.0
+python-dotenv>=1.0
+pytest>=8.0
+
+# Day 2 이후에 주석을 풀고 설치합니다
+# langchain>=0.3
+# langchain-google-genai
+# langchain-anthropic
+# langchain-chroma
+# chromadb
+# feedparser
+# requests
+# apscheduler
+# mcp

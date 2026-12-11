@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="gauge card" aria-label="오늘의 시장 분위기">
+  <div class="gauge-head">
+    <h2>오늘의 시장 분위기</h2>
+    <span class="muted">최근 글 {{ sentiment.total }}개 기준</span>
+  </div>
+  <div class="gauge-bar">
+    <span class="seg bullish" style="width: {{ sentiment.ratio.bullish }}%"></span>
+    <span class="seg neutral" style="width: {{ sentiment.ratio.neutral }}%"></span>
+    <span class="seg bearish" style="width: {{ sentiment.ratio.bearish }}%"></span>
+  </div>
+  <div class="gauge-legend">
+    <span><i class="dot bullish"></i>호재 {{ sentiment.counts.bullish }} ({{ sentiment.ratio.bullish }}%)</span>
+    <span><i class="dot neutral"></i>중립 {{ sentiment.counts.neutral }} ({{ sentiment.ratio.neutral }}%)</span>
+    <span><i class="dot bearish"></i>악재 {{ sentiment.counts.bearish }} ({{ sentiment.ratio.bearish }}%)</span>
+  </div>
+</section>
+
+<section class="ticker" aria-label="시세 (더미)">
+  <div class="tick"><b>BTC</b> <span>₩142,350,000</span> <em class="up">+1.8%</em></div>
+  <div class="tick"><b>ETH</b> <span>₩5,120,000</span> <em class="up">+0.6%</em></div>
+  <div class="tick"><b>SOL</b> <span>₩298,400</span> <em class="down">-2.1%</em></div>
+  <div class="tick muted">시세는 더미 값 · 30분마다 갱신 예정</div>
+</section>
+
+<section class="feed" aria-label="뉴스 피드">
+  {% for post in posts %}
+  <article class="card post">
+    <div class="post-meta">
+      <span class="badge {{ post.sentiment }}">
+        {{ {"bullish": "호재", "bearish": "악재", "neutral": "중립"}[post.sentiment] }}
+      </span>
+      <time>{{ post.created_at[5:10] }} {{ post.created_at[11:16] }}</time>
+      <span class="muted">· {{ post.author }}</span>
+      {% if post.original_lang != "ko" %}<span class="muted">· 번역됨</span>{% endif %}
+    </div>
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.summary }}</p>
+    <div class="post-foot">
+      <span class="tags">{% for tag in post.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}</span>
+      <span class="muted">댓글 {{ post.comments|length }}</span>
+      {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener">원문: {{ post.source }}</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block chatbot %}
+<button id="chat-toggle" class="chat-toggle" aria-expanded="false" aria-controls="chat-panel">AI 도우미</button>
+<section id="chat-panel" class="chat-panel" hidden aria-label="AI 도우미">
+  <header>
+    <b>AI 도우미</b>
+    <button id="chat-close" aria-label="닫기">×</button>
+  </header>
+  <div id="chat-log" class="chat-log">
+    <div class="msg bot">
+      안녕하세요. 뉴스 내용 질문은 RAG로, 시세나 통계는 도구로 찾아 답할 예정이에요.
+      지금은 예시 화면이라 실제 답변은 아직 나오지 않습니다.
+    </div>
+  </div>
+  <div class="chat-refs muted" id="chat-refs">참고 게시글이 여기에 표시됩니다.</div>
+  <form id="chat-form" class="chat-form">
+    <input id="chat-input" type="text" placeholder="예: 오늘 BTC 관련 악재만 모아줘" autocomplete="off">
+    <button type="submit">보내기</button>
+  </form>
+</section>
+{% endblock %}
