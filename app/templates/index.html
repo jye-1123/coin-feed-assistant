@@ -1,69 +1,156 @@
 {% extends "base.html" %}
+{% from "_macros.html" import sentiment_badge, coin_chips, change %}
+{% block main_class %}container wide{% endblock %}
 {% block content %}
-<section class="gauge card" aria-label="오늘의 시장 분위기">
-  <div class="gauge-head">
-    <h2>오늘의 시장 분위기</h2>
-    <span class="muted">최근 글 {{ sentiment.total }}개 기준</span>
-  </div>
-  <div class="gauge-bar">
-    <span class="seg bullish" style="width: {{ sentiment.ratio.bullish }}%"></span>
-    <span class="seg neutral" style="width: {{ sentiment.ratio.neutral }}%"></span>
-    <span class="seg bearish" style="width: {{ sentiment.ratio.bearish }}%"></span>
-  </div>
-  <div class="gauge-legend">
-    <span><i class="dot bullish"></i>호재 {{ sentiment.counts.bullish }} ({{ sentiment.ratio.bullish }}%)</span>
-    <span><i class="dot neutral"></i>중립 {{ sentiment.counts.neutral }} ({{ sentiment.ratio.neutral }}%)</span>
-    <span><i class="dot bearish"></i>악재 {{ sentiment.counts.bearish }} ({{ sentiment.ratio.bearish }}%)</span>
-  </div>
-</section>
+<div class="layout">
+  <div class="main-col">
 
-<section class="ticker" aria-label="시세 (더미)">
-  <div class="tick"><b>BTC</b> <span>₩142,350,000</span> <em class="up">+1.8%</em></div>
-  <div class="tick"><b>ETH</b> <span>₩5,120,000</span> <em class="up">+0.6%</em></div>
-  <div class="tick"><b>SOL</b> <span>₩298,400</span> <em class="down">-2.1%</em></div>
-  <div class="tick muted">시세는 더미 값 · 30분마다 갱신 예정</div>
-</section>
+    {# 1. 하이라이트: 꼭 봐야 할 소식 + 인기 소식 #}
+    <section class="card highlights" aria-label="하이라이트">
+      <div class="hl-left">
+        <h2>지금 꼭 봐야 할 소식</h2>
+        {% set first = must_see[0] %}
+        <a class="hl-card big" href="/posts/{{ first.id }}">
+          <b>{{ first.title }}</b>
+          <span class="muted">{{ sentiment_badge(first.sentiment) }} {{ first.coins|join(", ") }} · {{ first.created_at|hhmm }}</span>
+        </a>
+        <div class="hl-row">
+          {% for p in must_see[1:] %}
+          <a class="hl-card" href="/posts/{{ p.id }}">
+            <b class="clamp-2">{{ p.title }}</b>
+            <span class="muted">{{ sentiment_badge(p.sentiment) }} {{ p.created_at|hhmm }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="hl-right">
+        <h2>인기 소식 <span class="muted">반응 많은 순</span></h2>
+        <ol class="rank">
+          {% for p in popular %}
+          <li><a href="/posts/{{ p.id }}"><span class="clamp-1">{{ p.title }}</span></a>
+            <span class="muted">반응 {{ p.reactions.bullish + p.reactions.bearish }}</span></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
 
-<section class="feed" aria-label="뉴스 피드">
-  {% for post in posts %}
-  <article class="card post">
-    <div class="post-meta">
-      <span class="badge {{ post.sentiment }}">
-        {{ {"bullish": "호재", "bearish": "악재", "neutral": "중립"}[post.sentiment] }}
+    {# 2. 키워드로 보는 이슈 (롤링) #}
+    <section class="keyword-bar" aria-label="키워드로 보는 이슈" data-count="{{ keywords|length }}">
+      <span class="kw-label">키워드로 보는 이슈</span>
+      <div class="kw-items">
+        {% for k in keywords %}
+        <a class="kw-item{{ ' active' if loop.first }}" href="/posts/{{ k.post_id }}">
+          <b>#{{ k.keyword }}</b> {{ k.headline }}
+        </a>
+        {% endfor %}
+      </div>
+      <span class="kw-nav">
+        <span id="kw-index">1</span> / {{ keywords|length }}
+        <button type="button" id="kw-prev" aria-label="이전">▲</button>
+        <button type="button" id="kw-next" aria-label="다음">▼</button>
       </span>
-      <time>{{ post.created_at[5:10] }} {{ post.created_at[11:16] }}</time>
-      <span class="muted">· {{ post.author }}</span>
-      {% if post.original_lang != "ko" %}<span class="muted">· 번역됨</span>{% endif %}
-    </div>
-    <h3>{{ post.title }}</h3>
-    <p>{{ post.summary }}</p>
-    <div class="post-foot">
-      <span class="tags">{% for tag in post.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}</span>
-      <span class="muted">댓글 {{ post.comments|length }}</span>
-      {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener">원문: {{ post.source }}</a>{% endif %}
-    </div>
-  </article>
-  {% endfor %}
-</section>
-{% endblock %}
+    </section>
 
-{% block chatbot %}
-<button id="chat-toggle" class="chat-toggle" aria-expanded="false" aria-controls="chat-panel">AI 도우미</button>
-<section id="chat-panel" class="chat-panel" hidden aria-label="AI 도우미">
-  <header>
-    <b>AI 도우미</b>
-    <button id="chat-close" aria-label="닫기">×</button>
-  </header>
-  <div id="chat-log" class="chat-log">
-    <div class="msg bot">
-      안녕하세요. 뉴스 내용 질문은 RAG로, 시세나 통계는 도구로 찾아 답할 예정이에요.
-      지금은 예시 화면이라 실제 답변은 아직 나오지 않습니다.
-    </div>
+    {# 3. 시장 분위기 게이지 #}
+    <section class="gauge card" aria-label="오늘의 시장 분위기">
+      <div class="gauge-head">
+        <h2>오늘의 시장 분위기</h2>
+        <span class="muted">최근 글 {{ sentiment.total }}개 기준</span>
+      </div>
+      <div class="gauge-bar">
+        <span class="seg bullish" style="width: {{ sentiment.ratio.bullish }}%"></span>
+        <span class="seg neutral" style="width: {{ sentiment.ratio.neutral }}%"></span>
+        <span class="seg bearish" style="width: {{ sentiment.ratio.bearish }}%"></span>
+      </div>
+      <div class="gauge-legend">
+        <span><i class="dot bullish"></i>호재 {{ sentiment.counts.bullish }} ({{ sentiment.ratio.bullish }}%)</span>
+        <span><i class="dot neutral"></i>중립 {{ sentiment.counts.neutral }} ({{ sentiment.ratio.neutral }}%)</span>
+        <span><i class="dot bearish"></i>악재 {{ sentiment.counts.bearish }} ({{ sentiment.ratio.bearish }}%)</span>
+      </div>
+    </section>
+
+    {# 4. 필터 #}
+    <section class="filters" aria-label="필터" data-watchlist="{{ watchlist|join(',') }}" data-top-coin="{{ coins[0] }}">
+      <button type="button" class="chip-btn" data-filter="watchlist">☆ 관심 코인</button>
+      <button type="button" class="chip-btn" data-filter="top">많이 언급된 코인 ({{ coins[0] }})</button>
+      <span class="spacer"></span>
+      <select id="filter-coin" aria-label="코인">
+        <option value="">코인 전체</option>
+        {% for c in coins %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+      <select id="filter-period" aria-label="기간">
+        <option value="">기간 전체</option>
+        <option value="1">오늘</option>
+        <option value="2">최근 2일</option>
+      </select>
+    </section>
+
+    {# 5. 날짜별 속보 피드 #}
+    <section class="feed card" aria-label="뉴스 피드" data-today="2026-12-11">
+      {% for label, items in groups %}
+      <div class="date-group">
+        <h3 class="date-head">📅 {{ label }}</h3>
+        {% for post in items %}
+        <article class="post" data-coins="{{ post.coins|join(',') }}" data-day="{{ post.created_at[:10] }}">
+          <span class="time-badge">{{ post.created_at|hhmm }}</span>
+          <div class="post-main">
+            <h4><a href="/posts/{{ post.id }}">{{ post.title }}</a></h4>
+            <p class="summary clamp-3">{{ post.summary }}</p>
+            <button type="button" class="link-btn expand">펼쳐보기 ▾</button>
+            <div class="chips">
+              {{ sentiment_badge(post.sentiment) }}
+              {% if post.is_ai_summary %}<span class="ai-chip">✦ AI 번역·요약</span>{% endif %}
+              {% if post.author != "collector" %}<span class="user-chip">사용자 분석 · {{ post.author }}</span>{% endif %}
+              {{ coin_chips(post.coins) }}
+            </div>
+            <div class="post-foot">
+              <span class="react bullish" title="호재 반응">▲ 호재 {{ post.reactions.bullish }}</span>
+              <span class="react bearish" title="악재 반응">▼ 악재 {{ post.reactions.bearish }}</span>
+              <a class="muted" href="/posts/{{ post.id }}#comments">💬 {{ post.comments|length }}</a>
+              {% if post.source_url %}<a class="source" href="{{ post.source_url }}" target="_blank" rel="noopener">원문: {{ post.source }} ↗</a>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="empty muted" hidden>조건에 맞는 소식이 없습니다.</p>
+    </section>
   </div>
-  <div class="chat-refs muted" id="chat-refs">참고 게시글이 여기에 표시됩니다.</div>
-  <form id="chat-form" class="chat-form">
-    <input id="chat-input" type="text" placeholder="예: 오늘 BTC 관련 악재만 모아줘" autocomplete="off">
-    <button type="submit">보내기</button>
-  </form>
-</section>
+
+  {# 6. 마켓 #}
+  <aside class="side-col" aria-label="마켓">
+    {% set m = market[0] %}
+    <section class="card market-focus">
+      <div class="muted">{{ m.name }} ({{ m.symbol }})</div>
+      <div class="price-big">{{ m.price|krw }}원</div>
+      <div class="muted">전일 대비 {{ change(m.change_pct) }}</div>
+      <svg class="chart-big" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="{{ m.symbol }} 가격 추이 (더미)">
+        <polyline fill="none" stroke-width="2" class="{{ 'up' if m.change_pct >= 0 else 'down' }}" points="{{ m.series|sparkline(300, 110) }}"/>
+      </svg>
+      <div class="muted tiny">최근 24시간 · 더미 데이터 · 30분마다 갱신 예정</div>
+    </section>
+    <section class="card market-list">
+      <h2>마켓 <span class="muted">원화</span></h2>
+      <table>
+        <thead><tr><th>코인</th><th class="num">현재가</th><th class="num">전일 대비</th><th></th></tr></thead>
+        <tbody>
+          {% for c in market %}
+          <tr>
+            <td><b>{{ c.name }}</b><br><span class="muted tiny">{{ c.symbol }}</span></td>
+            <td class="num">{{ c.price|krw }}</td>
+            <td class="num">{{ change(c.change_pct) }}</td>
+            <td>
+              <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+                <polyline fill="none" stroke-width="1.5" class="{{ 'up' if c.change_pct >= 0 else 'down' }}" points="{{ c.series|sparkline }}"/>
+              </svg>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </aside>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/feed.js') }}"></script>{% endblock %}

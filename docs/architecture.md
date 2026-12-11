@@ -57,7 +57,8 @@
 | author | 수집 글은 `collector`, 사용자 글은 입력한 이름 | `original_lang` | 원문 언어 |
 | tags | 코인 심볼 + 주제 (`BTC`, `ETF`, `보안` …) | | |
 | comments | 사용자 댓글 | | |
-| created_at | 기사 발행 시각 또는 작성 시각 | | |
+| created_at | 기사 발행 시각 또는 작성 시각 | `coins` | 관련 코인 심볼 (필터, 코인 칩) |
+| | | `reactions` | 사용자 호재/악재 반응 수 |
 
 테이블: `posts`, `comments`, `tags`, `post_tags`, `prices`
 
@@ -69,6 +70,7 @@
 | GET | /api/posts/<id> | 상세 + 댓글 | `app/routes/api.py` |
 | POST | /api/posts | 사용자 분석글 작성 | `app/routes/api.py` |
 | POST | /api/posts/<id>/comments | 댓글 작성 | `app/routes/api.py` |
+| POST | /api/posts/<id>/reactions | 호재/악재 반응 (과제 외 추가) | `app/routes/api.py` |
 | POST | /api/rag/ask | 뉴스 기반 질의응답 | `rag/` |
 | POST | /api/agent/run | 자연어 요청 → Agent | `agent/` |
 

@@ -8,14 +8,16 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">코인 피드 도우미</a>
-    <nav>
-      <a href="/" class="active">피드</a>
-      <a href="#" title="Day 1에 추가">글쓰기</a>
-    </nav>
+    <div class="topbar-inner">
+      <a class="brand" href="/">코인 피드 도우미</a>
+      <nav>
+        <a href="/" class="{{ 'active' if request.endpoint in ('pages.index', 'pages.post_detail') }}">피드</a>
+        <a href="#" class="disabled" title="Day 1에 추가">글쓰기</a>
+      </nav>
+    </div>
   </header>
 
-  <main class="container">
+  <main class="{% block main_class %}container{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
@@ -24,7 +26,8 @@
     원문은 각 글의 링크에서 확인하세요.
   </footer>
 
-  {% block chatbot %}{% endblock %}
+  {% include "_chatbot.html" %}
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

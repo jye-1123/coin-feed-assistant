@@ -1,4 +1,5 @@
 // AI 도우미 팝업 (스텁). Day 5에 POST /api/agent/run 호출로 바꿉니다.
+(() => {
 const toggle = document.getElementById("chat-toggle");
 const panel = document.getElementById("chat-panel");
 const closeBtn = document.getElementById("chat-close");
@@ -33,3 +34,4 @@ if (toggle) {
     addMessage("(예시) 아직 Agent가 연결되지 않았어요. Day 5에 연결됩니다.", "bot");
   });
 }
+})();
