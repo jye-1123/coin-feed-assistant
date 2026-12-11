@@ -20,16 +20,28 @@ Flask, SQLite, Chroma, LangChain, Gemini API (Claude로 교체 가능), HTML/CSS
 
 ## 3. 실행 방법과 환경 변수
 
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env              # 값 채우기 (커밋 금지)
-python run.py                     # http://localhost:5000
-pytest                            # 테스트
+Docker Desktop 이미지 안에서 개발하고 실행합니다. 패키지는 [requirements.txt](requirements.txt)에 모여 있고 빌드할 때 한 번에 설치됩니다.
+자세한 내용과 문제 해결은 [docs/setup.md](docs/setup.md).
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env        # API 키 채우기 (커밋 금지, 이미지에도 안 들어감)
+docker compose up --build          # http://localhost:5000
+docker compose exec web pytest     # 테스트 (다른 터미널에서)
 ```
 
-환경 변수는 [.env.example](.env.example) 참고.
+환경 변수는 [.env.example](.env.example) 참고. SQLite와 Chroma 데이터는 Docker 볼륨(`db-data`, `chroma-data`)에 저장됩니다.
+
+<details>
+<summary>Docker 없이 실행하기</summary>
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python run.py
+```
+</details>
 
 ## 4. 웹 화면 설명
 
@@ -95,6 +107,7 @@ agent/        요청 분류, tool 선택, 반복 제어, 실행 로그
 tests/        pytest
 docs/         과제 원문, 개요, 아키텍처, 로드맵
 logs/         tool·Agent 실행 로그 (커밋 안 함)
+Dockerfile, docker-compose.yml   개발용 Docker 이미지와 실행 설정
 ```
 
 각 폴더의 README.md에 역할과 과제 항목 매핑이 있습니다.

@@ -1,15 +1,33 @@
-# Day 1: 웹 앱
-flask>=3.0
-python-dotenv>=1.0
-pytest>=8.0
+# 프로젝트 전체 의존성. 한 번에 설치: pip install -r requirements.txt
+# (Docker를 쓰면 이미지 빌드 때 자동 설치됩니다)
+# 하한은 2026-12 기준 확인한 버전, 상한은 다음 메이저 전까지.
+# 각 줄의 [Day N] 표시는 그 패키지를 처음 쓰는 단계입니다.
 
-# Day 2 이후에 주석을 풀고 설치합니다
-# langchain>=0.3
-# langchain-google-genai
-# langchain-anthropic
-# langchain-chroma
-# chromadb
-# feedparser
-# requests
-# apscheduler
-# mcp
+# --- 웹 앱 [Day 1, 사용 중] ---
+flask>=3.1,<4
+python-dotenv>=1.2,<2
+
+# --- 수집: 뉴스 RSS, 무료 API, 30분 주기 스케줄 [Day 2~, 아직 안 씀] ---
+requests>=2.34,<3
+feedparser>=6.0,<7
+apscheduler>=3.11,<4
+
+# --- LLM 연동: 번역, 요약, 감성 분류, structured output [Day 2, 아직 안 씀] ---
+langchain>=1.6,<2
+langchain-core>=1.9,<2
+langchain-google-genai>=4.6,<5   # Gemini (기본)
+langchain-anthropic>=1.9,<2      # Claude (교체용)
+pydantic>=2.14,<3
+
+# --- RAG: chunk 분할, embedding 저장, top-k 검색 [Day 2~3, 아직 안 씀] ---
+langchain-text-splitters>=1.2,<2
+langchain-chroma>=1.2,<2
+chromadb>=1.5,<2
+
+# --- MCP: tool 서버 [Day 4, 아직 안 씀] ---
+mcp>=2.3,<3
+
+# --- Agent [Day 5]: 위 langchain 패키지를 그대로 사용 ---
+
+# --- 테스트 [사용 중] ---
+pytest>=9.2,<10

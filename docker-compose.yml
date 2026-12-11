@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    image: coin-feed-assistant:dev
+    container_name: coin-feed-web
+    ports:
+      - "5000:5000"
+    # .env는 이미지에 넣지 않고 실행할 때만 주입합니다. (.env.example을 복사해서 만드세요)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/db/coin_feed.db
+      CHROMA_PATH: /data/chroma
+    volumes:
+      # 소스 코드를 마운트해서 수정하면 바로 반영됩니다 (--debug 자동 재시작).
+      - .:/app
+      # SQLite와 Chroma 데이터는 이름 있는 볼륨에 둬서 컨테이너를 지워도 남습니다.
+      - db-data:/data/db
+      - chroma-data:/data/chroma
+
+volumes:
+  db-data:
+  chroma-data:

@@ -8,3 +8,4 @@
 | [assignment.md](assignment.md) | 과제 원문 (수정 금지) |
 | [architecture.md](architecture.md) | 파이프라인, RAG/MCP/Agent 역할, 과제 요구사항과 우리 서비스의 대응표 |
 | [roadmap.md](roadmap.md) | Day 1~5 계획과 진행 상황 |
+| [setup.md](setup.md) | Docker Desktop(Windows) 개발 환경 설정과 실행 방법 |
