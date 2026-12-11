@@ -13,6 +13,7 @@
 | 표시 | 의미 |
 | --- | --- |
 | ✅ 검증됨 | 작성자가 실제로 실행해서 결과를 확인한 명령입니다. 단, 검증 환경은 **Linux 컨테이너의 Docker (Compose v5.7)** 이고, 같은 `docker compose` 명령이 Windows의 Docker Desktop에서도 똑같이 동작합니다. |
+| ✅ Windows 실측 | J의 Windows 노트북(Docker Desktop)에서 실제로 실행해 확인한 단계입니다. |
 | ⚠️ 미검증 | Windows에서만 실행할 수 있는 명령(설치, PowerShell, VS Code 화면 조작 등)이라 작성자가 직접 실행해 보지 못했습니다. 공식 문서 기준으로 적었으니, 결과가 다르면 "막힐 때" 항목을 보세요. |
 
 ## 목차
@@ -72,6 +73,7 @@ wsl --version
 **막힐 때**
 - `wsl --install`이 "이미 설치됨"이라고 하면 정상입니다. `wsl --update`로 최신화만 하세요.
 - 기본 버전이 1이면: `wsl --set-default-version 2`
+- Windows PowerShell 5.1에서 `wsl --status`, `wsl --version` 출력 글자가 깨지거나 글자 사이에 공백이 끼어 보일 수 있습니다. 출력이 UTF-16이라 생기는 표시 문제일 뿐이고 **정상**입니다. (Windows 실측)
 - `wsl --version`이 "알 수 없는 옵션"이라고 하면 WSL이 오래된 버전입니다. `wsl --update`를 실행하고 재부팅하세요.
 - "가상 머신 플랫폼을 사용하도록 설정하세요" 오류가 나면 1-1(가상화)을 다시 확인하세요.
 
@@ -79,14 +81,24 @@ wsl --version
 
 1. https://www.docker.com/products/docker-desktop/ 에서 **Docker Desktop for Windows**를 받습니다.
 2. 설치 화면에서 **Use WSL 2 instead of Hyper-V** (또는 비슷한 WSL 2 옵션)를 체크한 채로 설치합니다.
-3. 설치가 끝나면 재부팅(요청하는 경우)하고 Docker Desktop을 실행합니다. 처음 실행 때 약관 동의, 로그인(건너뛰어도 됨) 화면이 나옵니다.
-4. 화면 왼쪽 아래가 **Engine running** (초록색)이 될 때까지 기다립니다.
+3. 설치가 끝나면 재부팅(요청하는 경우)하고 Docker Desktop을 실행합니다. 설치 방식에 따라 실행 파일 위치가 다릅니다. 시작 메뉴에서 `Docker Desktop`을 검색하는 게 가장 쉽습니다.
+   - 모든 사용자용 설치: `C:\Program Files\Docker\Docker\Docker Desktop.exe`
+   - 사용자 단위 설치: `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe` (Windows 실측)
+
+   PowerShell에서 사용자 단위 설치본을 실행하려면: ⚠️ 미검증
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+   ```
+ 처음 실행 때 약관 동의, 로그인(건너뛰어도 됨) 화면이 나옵니다.
+4. 화면 왼쪽 아래가 **Engine running** (초록색)이 되고, 작업 표시줄 오른쪽 트레이의 **고래 아이콘**에 마우스를 올렸을 때 `Docker Desktop is running`이 될 때까지 기다립니다. 처음엔 1~2분 걸릴 수 있습니다.
 5. 설정 확인: Docker Desktop 오른쪽 위 톱니바퀴(Settings) → **General** → `Use the WSL 2 based engine`이 체크돼 있는지 봅니다.
 6. 새 PowerShell을 열고 확인합니다.
 
 ```powershell
 docker --version
 docker compose version
+docker info
 docker run --rm hello-world
 ```
 
@@ -97,7 +109,13 @@ docker run --rm hello-world
 
 **막힐 때**
 - `docker` 명령을 찾을 수 없다고 나오면: PowerShell을 껐다 다시 여세요. 그래도 안 되면 PC를 재부팅하세요.
-- `error during connect` 또는 `Cannot connect to the Docker daemon` → Docker Desktop이 실행 중이 아닙니다. Docker Desktop을 켜고 **Engine running**이 될 때까지 기다리세요.
+- `docker info`나 다른 docker 명령이 아래처럼 실패하면 **Docker Desktop이 꺼져 있는 것**입니다. (Windows 실측)
+
+  ```text
+  failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine ... The system cannot find the file specified.
+  ```
+
+  Docker Desktop을 먼저 켜고, 트레이의 고래 아이콘이 **Running**(화면에선 Engine running)이 될 때까지 기다린 뒤 다시 실행하세요. `error during connect`, `Cannot connect to the Docker daemon`도 같은 원인입니다.
 - `docker compose version`이 v2.24보다 낮으면 Docker Desktop을 최신 버전으로 업데이트하세요 (Settings → Software updates).
 - Docker Desktop이 "WSL 2 installation is incomplete"라고 하면 1-2로 돌아가 `wsl --update` 후 재부팅하세요.
 
@@ -294,7 +312,7 @@ git status
 
 모든 명령은 레포 폴더(`C:\Claude\coin-feed-assistant`)에서 실행합니다. Docker Desktop이 **Engine running** 상태여야 합니다.
 
-### 4-1. 처음 빌드하고 실행 ✅ 검증됨
+### 4-1. 처음 빌드하고 실행 ✅ 검증됨 · ✅ Windows 실측
 
 ```powershell
 cd C:\Claude\coin-feed-assistant
@@ -314,9 +332,9 @@ coin-feed-web  |  * Running on http://127.0.0.1:5000
 coin-feed-web  |  * Debugger is active!
 ```
 
-**막힐 때**: 6장을 보세요. 특히 포트 충돌(6-1), 빌드 중 SSL 오류(6-6).
+**막힐 때**: 6장을 보세요. 특히 Docker Desktop이 꺼진 경우(6-9), 포트 충돌(6-1), 빌드 중 SSL 오류(6-6).
 
-### 4-2. 접속 확인 ✅ 검증됨
+### 4-2. 접속 확인 ✅ 검증됨 · ✅ Windows 실측 (응답 200)
 
 브라우저에서 http://localhost:5000 을 엽니다.
 
@@ -565,6 +583,22 @@ docker compose up
 
 **해결** ⚠️ 미검증: WSL 2 백엔드에서는 사용자 폴더의 `.wslconfig` 파일로 메모리 한도를 정합니다. 쓰지 않을 땐 `docker compose down`으로 컨테이너를 끄고, Docker Desktop도 종료하세요.
 
+### 6-9. docker 명령이 `npipe:////./pipe/dockerDesktopLinuxEngine` 오류로 실패 (Windows 실측)
+
+**증상**: `docker info`, `docker compose up` 등이 아래 메시지로 실패
+
+```text
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine ... The system cannot find the file specified.
+```
+
+**원인**: Docker Desktop이 실행 중이 아닙니다 (또는 아직 시작 중).
+
+**해결**
+1. 시작 메뉴에서 `Docker Desktop`을 실행합니다 (위치는 1-3 참고).
+2. 트레이의 고래 아이콘이 **Running**이 될 때까지 기다립니다.
+3. `docker info`를 다시 실행해서 `Server:` 항목이 오류 없이 나오는지 확인합니다.
+4. 매번 켜기 번거로우면 Docker Desktop → Settings → General → `Start Docker Desktop when you sign in to your computer`를 켭니다. ⚠️ 미검증
+
 ---
 
 ## 7. git 충돌을 피하는 작업 습관
@@ -673,4 +707,6 @@ git stash pop      # 보관한 수정 내용 되돌리기
 - `docker compose ps`, `restart`, `logs --tail`, `exec web bash`, `exec web pip list`, `docker volume ls` 동작 확인
 - `docker compose down -v`로 정리
 
-Windows 설치 과정, PowerShell 전용 명령, VS Code 화면 조작, Dev Containers는 검증하지 못했습니다 (⚠️ 표시).
+Windows 실측 (J의 노트북, Docker Desktop): `docker compose up --build`로 빌드 성공, http://localhost:5000 응답 200. 사용자 단위 설치 경로, Docker Desktop이 꺼져 있을 때의 오류 메시지, PowerShell 5.1의 `wsl` 출력 깨짐도 실측으로 반영했습니다.
+
+그 밖의 Windows 설치 과정, PowerShell 전용 명령, VS Code 화면 조작, Dev Containers는 아직 검증하지 못했습니다 (⚠️ 표시).
