@@ -14,7 +14,7 @@
 ## Day 1: 게시판 웹앱 기본 구현
 
 - [x] SQLite 스키마 (SQLAlchemy `db/models.py`: posts, comments, tags, post_tags, post_coins)
-- [x] seed data 33개 (`data/seed/posts.json`), 시드 스크립트, 비어 있으면 자동 시드
+- [x] seed data 33개 → 실제 수집 뉴스로 교체 (더미는 테스트 fixture `tests/fixtures/posts.json`으로만 남김)
 - [x] API: 목록, 상세, 작성, 댓글 (+ 반응). 입력 검증과 오류 응답
 - [x] 화면: 목록(홈 피드, 작성자·태그·작성일), 상세, 작성
 - [ ] prices 테이블은 시세 수집(Day 2 이후)과 함께
@@ -22,17 +22,21 @@
 
 ## Day 2: LLM API 연결과 RAG 준비
 
-- [ ] LangChain + Gemini로 단순 LLM 호출
+- [x] Gemini 단순 호출 (google-genai 직접 호출, `rag/llm.py`)
 - [ ] 번역·요약·감성 분류 프롬프트 (structured output, JSON)
-- [ ] 게시글 → RAG 문서 변환 (제목, 본문, 태그, 댓글), chunk 분할
-- [ ] (선택) collector: RSS 1개에서 수집 → 번역·요약 → 저장
+- [x] 게시글 → RAG 문서 변환 (제목, 본문, 태그, 댓글), 코인 별칭 정규화 ([docs/rag/01](rag/01-documents.md))
+- [x] chunk 분할 (`rag/chunking.py`)
+- [x] collector: RSS 3개에서 수집 → 중복 제거 → 저장 → Chroma 증분 색인 (`python -m collector.run`)
+- [ ] collector: 30분 주기 실행 (별도 compose 서비스 + APScheduler)
+- [ ] collector: 번역·요약·감성 분류 (Gemma 4 / Flash-Lite 묶음 호출)
+- [ ] 실제 뉴스 기준으로 `data/rag_eval.json` 다시 만들고 임계값 재측정
 - 확인: 단순 LLM 호출이 되고, 게시글을 RAG 문서로 변환한다
 
 ## Day 3: RAG 질의응답 구현
 
-- [ ] embedding 생성과 Chroma 저장
-- [ ] top-k 검색, 유사도 기준 미달이면 "근거 부족" 답변
-- [ ] `POST /api/rag/ask`: 답변 + 참고 게시글 ID, 제목
+- [x] embedding 생성과 Chroma 저장 (`rag/embedding.py`, `rag/index.py`)
+- [x] top-k 검색, 유사도 기준 미달이면 "근거 부족" 답변 (`rag/retrieve.py`)
+- [x] `POST /api/rag/ask`: 답변 + 참고 게시글 ID, 제목
 - [ ] 챗봇 팝업을 API에 연결
 - 확인: 질문에 대해 관련 게시글과 출처 있는 답변이 나온다
 

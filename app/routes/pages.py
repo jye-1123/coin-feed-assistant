@@ -3,22 +3,16 @@ from flask import Blueprint, abort, render_template, request
 
 from app.dummy_data import (
     DUMMY_KEYWORDS,
-    DUMMY_MARKET,
     DUMMY_WATCHLIST,
     group_by_date,
     mentioned_coins,
     popular_posts,
     sentiment_summary,
-    sparkline_points,
 )
+from app.market import MARKET_COINS
 from db import repository as repo
 
 bp = Blueprint("pages", __name__)
-
-
-@bp.app_template_filter("sparkline")
-def sparkline_filter(series, width=100, height=32):
-    return sparkline_points(series, width, height)
 
 
 @bp.app_template_filter("hhmm")
@@ -45,9 +39,18 @@ def index():
         keywords=DUMMY_KEYWORDS,
         coins=mentioned_coins(posts),
         watchlist=DUMMY_WATCHLIST,
-        market=DUMMY_MARKET,
         sentiment=sentiment_summary(posts),
     )
+
+
+@bp.get("/market")
+def market():
+    """마켓 탭: 위쪽 시세표(우리 API가 업비트에서 받아옴) + 아래쪽 TradingView 차트 위젯.
+
+    시세 숫자는 static/js/market.js가 /api/market/tickers를 5초마다 불러 채웁니다.
+    서버는 코인 목록만 넘겨서, 업비트가 느려도 화면 뼈대는 바로 뜨게 합니다.
+    """
+    return render_template("market.html", coins=MARKET_COINS)
 
 
 @bp.get("/posts/new")

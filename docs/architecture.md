@@ -10,7 +10,7 @@
 | Backend | Flask | |
 | Database | SQLite (SQLAlchemy ORM) | `db/`. 나중에 PostgreSQL로 이전 가능하게 ORM 사용 |
 | Vector Store | Chroma | 로컬 `chroma/` 폴더 (커밋 안 함) |
-| LLM 연동 | LangChain | 처음엔 Gemini 무료 API, 필요하면 Claude로 교체 |
+| LLM 연동 | google-genai (직접 호출) | Gemini 무료 API. RAG는 LangChain 없이 직접 구현 |
 | 임베딩 | 한 모델로 고정 | 바꾸면 전체 재임베딩 필요 |
 | 스케줄러 | APScheduler (예정) | 30분 주기 수집 |
 

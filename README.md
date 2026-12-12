@@ -16,7 +16,7 @@
 
 ## 2. 사용 기술
 
-Flask, SQLite, Chroma, LangChain, Gemini API (Claude로 교체 가능), HTML/CSS/JavaScript
+Flask, SQLite, Chroma, Gemini API(google-genai) (Claude로 교체 가능), HTML/CSS/JavaScript
 
 ## 3. 실행 방법과 환경 변수
 
@@ -67,7 +67,7 @@ python run.py
 ## 6. 데이터 구조
 
 SQLite + SQLAlchemy. 테이블은 `posts`, `comments`, `tags`, `post_tags`, `post_coins`이고, 자세한 컬럼은 [db/README.md](db/README.md).
-시드는 [data/seed/posts.json](data/seed/posts.json)의 더미 게시글 33개이며, DB가 비어 있으면 앱 시작 때 자동으로 들어갑니다.
+게시글은 수집기가 RSS에서 가져온 실제 코인 뉴스입니다 (`python -m collector.run`, [collector/README.md](collector/README.md)). 처음 실행하면 DB가 비어 있으니 수집기를 한 번 돌리세요.
 
 API 응답 예 (`GET /api/posts/3`, 일부):
 
@@ -81,7 +81,7 @@ API 응답 예 (`GET /api/posts/3`, 일부):
   "coins": ["BTC", "ETH", "XRP"],
   "sentiment": "bearish",
   "reactions": {"bullish": 12, "bearish": 340},
-  "source_url": "https://example.com/news/3",
+  "source_url": "https://<언론사 도메인>/<기사 경로>",
   "comments": [{"id": 1, "author": "student05", "body": "공지 원문도 같이 보면 좋겠네요.", "created_at": "2026-12-11T13:20:00"}],
   "created_at": "2026-12-11T13:05:00"
 }
@@ -121,9 +121,9 @@ TODO
 
 ```text
 app/          Flask 웹 앱 (화면, API, 템플릿, 정적 파일)
-collector/    30분 주기 뉴스·시세 수집, 번역·요약·감성 분류
+collector/    RSS 뉴스 수집 → DB 저장 → Chroma 색인 (이후: 30분 주기, 번역·요약·감성 분류)
 db/           SQLite 스키마와 접근 코드
-data/seed/    게시글 seed data (30개 이상)
+data/         RAG 평가 질문 (rag_eval.json)
 rag/          게시글 → chunk → embedding → 검색 → 출처 있는 답변
 mcp_server/   게시판 기능을 MCP tool로 노출
 agent/        요청 분류, tool 선택, 반복 제어, 실행 로그

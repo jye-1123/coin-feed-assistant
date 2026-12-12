@@ -1,28 +1,26 @@
-"""data/seed/posts.json을 DB에 넣습니다.
+"""테스트 전용 고정 데이터(fixture) 적재: tests/fixtures/posts.json → 테스트 DB.
 
-- 앱이 시작될 때 posts 테이블이 비어 있으면 자동으로 실행됩니다.
-- 직접 실행: python -m db.seed          (비어 있을 때만 넣음)
-            python -m db.seed --reset  (모든 테이블을 지우고 다시 넣음)
+실제 앱은 이 데이터를 쓰지 않습니다. 게시글은 수집기(python -m collector.run)가 채웁니다.
+이 33개 글은 내용이 고정돼 있어야 하는 테스트(필터, 상세 화면, RAG 검색 구조 등)를 위해서만 남겨 둡니다.
 """
 import json
-import sys
 from datetime import datetime
 from pathlib import Path
 
-from db.models import Base, Comment, Post, PostCoin
-from db.repository import _get_or_create_tags, count_posts, create_all
-from db.session import SessionLocal, init_engine
+from db.models import Comment, Post, PostCoin
+from db.repository import _get_or_create_tags
+from db.session import SessionLocal
 
-SEED_FILE = Path(__file__).resolve().parent.parent / "data" / "seed" / "posts.json"
+FIXTURE_FILE = Path(__file__).resolve().parent / "posts.json"
 
 
-def load_seed_posts(path: Path = SEED_FILE) -> list[dict]:
+def load_fixture_posts(path: Path = FIXTURE_FILE) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["posts"]
 
 
-def seed(path: Path = SEED_FILE) -> int:
-    """시드 게시글을 넣고 넣은 개수를 돌려줍니다."""
-    items = load_seed_posts(path)
+def insert_fixture_posts(path: Path = FIXTURE_FILE) -> int:
+    """fixture 게시글을 넣고 넣은 개수를 돌려줍니다."""
+    items = load_fixture_posts(path)
     with SessionLocal() as s:
         for item in items:
             is_collected = item["author"] == "collector"
@@ -47,27 +45,6 @@ def seed(path: Path = SEED_FILE) -> int:
                     for c in item.get("comments", [])
                 ],
             ))
-            s.flush()  # 새 태그를 다음 글에서 다시 찾을 수 있게 반영
+            s.flush()
         s.commit()
     return len(items)
-
-
-def seed_if_empty() -> int:
-    create_all()
-    if count_posts() > 0:
-        return 0
-    return seed()
-
-
-def main(argv):
-    from dotenv import load_dotenv
-    load_dotenv()
-    engine = init_engine()
-    if "--reset" in argv:
-        Base.metadata.drop_all(engine)
-    inserted = seed_if_empty()
-    print(f"seeded {inserted} posts" if inserted else f"skipped: {count_posts()} posts already exist")
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])

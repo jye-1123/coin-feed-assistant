@@ -17,7 +17,13 @@
     {% if post.body != post.summary %}<p class="muted">{{ post.body }}</p>{% endif %}
   </div>
 
-  <div class="image-placeholder">이미지 자리 (원문 이미지는 저장하지 않고 원문 링크로 확인)</div>
+  {# 이미지가 있는 글만 보여줍니다. 지금은 Post에 image_url이 없어서 항상 건너뛰고,
+     본문 바로 아래에 코인 칩이 이어집니다. (RSS 이미지 수집은 저작권 검토 후 별도 진행) #}
+  {% if post.image_url %}
+  <figure class="detail-image">
+    <img src="{{ post.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+  </figure>
+  {% endif %}
 
   <div class="chips">{{ coin_chips(post.coins) }}</div>
 

@@ -12,6 +12,7 @@
       <a class="brand" href="/">코인 피드 도우미</a>
       <nav>
         <a href="/" class="{{ 'active' if request.endpoint in ('pages.index', 'pages.post_detail') }}">피드</a>
+        <a href="/market" class="{{ 'active' if request.endpoint == 'pages.market' }}">마켓</a>
         <a href="/posts/new" class="{{ 'active' if request.endpoint == 'pages.post_new' }}">글쓰기</a>
       </nav>
     </div>

@@ -2,7 +2,7 @@
 import pytest
 
 
-def test_seed_has_at_least_30_posts(client):
+def test_fixture_has_at_least_30_posts(client):
     posts = client.get("/api/posts").get_json()
     assert len(posts) >= 30
     first = posts[0]
@@ -88,5 +88,5 @@ def test_reaction_persists(client):
 
 
 def test_unimplemented_endpoints_return_501(client):
-    assert client.post("/api/rag/ask", json={"question": "x"}).status_code == 501
+    # (/api/rag/ask는 5단계에서 구현되어 tests/test_rag_ask.py에서 확인합니다)
     assert client.post("/api/agent/run", json={"request": "x"}).status_code == 501

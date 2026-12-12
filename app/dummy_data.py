@@ -1,7 +1,7 @@
-"""홈 화면용 더미 데이터(키워드, 관심 코인, 마켓 시세)와 화면 헬퍼.
+"""홈 화면용 더미 데이터(키워드, 관심 코인)와 화면 헬퍼.
 
-게시글은 이제 DB(db/)에 있고, 시드는 data/seed/posts.json입니다.
-마켓 시세는 수집 단계(Day 2 이후)에서 prices 테이블로 옮깁니다.
+게시글은 DB(db/)에 있고, 수집기(collector/)가 실제 뉴스로 채웁니다.
+마켓 시세는 더미를 지우고 마켓 탭(app/market.py, 업비트 실시세)으로 옮겼습니다.
 헬퍼 함수는 db.repository.post_to_dict()가 만든 dict를 받습니다.
 """
 from collections import Counter
@@ -16,25 +16,6 @@ DUMMY_KEYWORDS = [
 
 # 관심 코인 (로그인 기능이 없으므로 고정 더미)
 DUMMY_WATCHLIST = ["BTC", "ETH"]
-
-# 마켓: 원화 시세와 최근 24개 시점 가격 (차트용)
-DUMMY_MARKET = [
-    {"symbol": "BTC", "name": "비트코인", "price": 142_350_000, "change_pct": 1.8,
-     "series": [139.2, 139.8, 139.5, 140.1, 140.6, 140.2, 139.9, 140.8, 141.3, 141.0, 141.6, 141.2,
-                140.9, 141.5, 142.0, 141.8, 142.4, 142.1, 141.7, 142.2, 142.6, 142.3, 142.1, 142.35]},
-    {"symbol": "ETH", "name": "이더리움", "price": 5_120_000, "change_pct": 0.6,
-     "series": [5.08, 5.07, 5.09, 5.10, 5.06, 5.05, 5.08, 5.11, 5.12, 5.10, 5.09, 5.11,
-                5.13, 5.12, 5.10, 5.11, 5.13, 5.14, 5.12, 5.11, 5.12, 5.13, 5.12, 5.12]},
-    {"symbol": "XRP", "name": "리플", "price": 3_215, "change_pct": 3.4,
-     "series": [3.10, 3.11, 3.09, 3.12, 3.13, 3.12, 3.14, 3.15, 3.14, 3.16, 3.17, 3.16,
-                3.18, 3.19, 3.18, 3.20, 3.19, 3.21, 3.22, 3.20, 3.21, 3.22, 3.21, 3.215]},
-    {"symbol": "SOL", "name": "솔라나", "price": 298_400, "change_pct": -2.1,
-     "series": [305, 304, 306, 303, 302, 303, 301, 300, 302, 301, 299, 300,
-                298, 299, 297, 298, 299, 297, 296, 298, 297, 299, 298, 298.4]},
-    {"symbol": "DOGE", "name": "도지코인", "price": 512, "change_pct": -0.8,
-     "series": [516, 517, 515, 516, 514, 515, 516, 514, 513, 514, 515, 513,
-                512, 513, 514, 512, 511, 512, 513, 511, 512, 513, 512, 512]},
-]
 
 SENTIMENT_LABELS = {"bullish": "호재", "bearish": "악재", "neutral": "중립"}
 _WEEKDAYS = "월화수목금토일"
@@ -80,13 +61,3 @@ def mentioned_coins(posts):
     """게시글에 많이 언급된 코인 순서."""
     return [coin for coin, _ in Counter(c for p in posts for c in p["coins"]).most_common()]
 
-
-def sparkline_points(series, width=100, height=32, pad=2):
-    """가격 시리즈를 SVG polyline points 문자열로 바꿉니다 (차트 라이브러리 없이)."""
-    low, high = min(series), max(series)
-    span = (high - low) or 1
-    step = (width - pad * 2) / (len(series) - 1)
-    return " ".join(
-        f"{pad + i * step:.1f},{pad + (high - v) / span * (height - pad * 2):.1f}"
-        for i, v in enumerate(series)
-    )

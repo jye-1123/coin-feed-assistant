@@ -11,7 +11,7 @@ document.querySelectorAll(".post").forEach((post) => {
   }
   button.addEventListener("click", () => {
     const open = summary.classList.toggle("open");
-    button.textContent = open ? "접기 ▴" : "펼쳐보기 ▾";
+    button.textContent = open ? "접기" : "펼쳐보기";
   });
 });
 

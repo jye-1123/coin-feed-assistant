@@ -9,7 +9,6 @@ SQLAlchemy(ORM)를 씁니다. 지금은 SQLite 파일 하나지만, 나중에 Po
 | `models.py` | 테이블 정의: `posts`, `comments`, `tags`, `post_tags`, `post_coins` |
 | `session.py` | DB 연결. `DATABASE_URL` → 없으면 `DATABASE_PATH`의 SQLite 파일 (기본 `db/coin_feed.db`) |
 | `repository.py` | 조회·작성 함수와 입력값 검증 (`ValidationError` → API 400). 라우트와 나중의 MCP tool이 함께 씀 |
-| `seed.py` | `data/seed/posts.json` 적재. 앱 시작 때 비어 있으면 자동 실행 |
 
 ## 테이블
 
@@ -30,9 +29,6 @@ posts ──< post_coins          관련 코인 심볼 (BTC, ETH ...)
 
 ## 명령
 
-```powershell
-docker compose exec web python -m db.seed          # 비어 있을 때만 시드
-docker compose exec web python -m db.seed --reset  # 모든 테이블을 지우고 다시 시드 (작성한 글·댓글 삭제)
-```
+앱이 시작될 때 테이블만 만듭니다 (`create_all`). 게시글은 수집기(`python -m collector.run`)와 사용자가 채웁니다.
 
 `*.db` 파일은 커밋하지 않습니다. Docker에서는 `db-data` 볼륨(`/data/db/coin_feed.db`)에 저장됩니다.
