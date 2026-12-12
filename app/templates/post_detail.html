@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sentiment_badge, coin_chips %}
+{% block title %}{{ post.title }} · 코인 피드 도우미{% endblock %}
+{% block content %}
+<article class="detail" data-post-id="{{ post.id }}">
+  <a class="back" href="/">← 피드</a>
+  <h1>{{ post.title }}</h1>
+  <div class="detail-meta muted">
+    {{ post.created_at[:10]|replace("-", ".") }} {{ post.created_at|hhmm }}
+    · {{ post.author }}
+    {{ sentiment_badge(post.sentiment) }}
+    {% if post.is_ai_summary %}<span class="ai-chip">✦ AI 번역·요약</span>{% endif %}
+  </div>
+
+  <div class="detail-body">
+    <p>{{ post.summary }}</p>
+    {% if post.body != post.summary %}<p class="muted">{{ post.body }}</p>{% endif %}
+  </div>
+
+  <div class="image-placeholder">이미지 자리 (원문 이미지는 저장하지 않고 원문 링크로 확인)</div>
+
+  <div class="chips">{{ coin_chips(post.coins) }}</div>
+
+  <div class="detail-actions">
+    <button type="button" class="react-btn bullish" data-type="bullish">▲ 호재 <b>{{ post.reactions.bullish }}</b></button>
+    <button type="button" class="react-btn bearish" data-type="bearish">▼ 악재 <b>{{ post.reactions.bearish }}</b></button>
+    <span class="spacer"></span>
+    {% if post.source_url %}<a class="source" href="{{ post.source_url }}" target="_blank" rel="noopener">원문: {{ post.source }} ↗</a>{% endif %}
+    <button type="button" class="link-btn" id="share-btn">공유</button>
+  </div>
+
+  <section class="card ai-card">
+    <div>
+      <b>✦ AI 요약·분석</b>
+      <div class="muted">이 글과 댓글을 AI가 요약하고 관련 소식을 찾아줍니다.</div>
+      <div id="ai-result" class="muted" hidden></div>
+    </div>
+    <button type="button" id="ai-btn" class="pill-btn">분석 보기</button>
+  </section>
+
+  <section id="comments" class="comments">
+    <div class="comments-head">
+      <h2>커뮤니티 반응 <span class="accent">{{ post.comments|length }}</span></h2>
+      <span class="sort">
+        <a href="?sort=latest#comments" class="{{ 'active' if sort != 'oldest' }}">최신순</a> ·
+        <a href="?sort=oldest#comments" class="{{ 'active' if sort == 'oldest' }}">오래된순</a>
+      </span>
+    </div>
+
+    <form id="comment-form" class="card comment-form">
+      <input name="author" placeholder="작성자 (아무 이름)" maxlength="30" required>
+      <textarea name="body" placeholder="이 소식에 대한 생각을 남겨주세요" rows="3" maxlength="1000" required></textarea>
+      <div class="form-foot">
+        <span id="comment-error" class="error" hidden></span>
+        <button type="submit" class="pill-btn dark">댓글 등록</button>
+      </div>
+    </form>
+
+    {% for c in comments %}
+    <div class="card comment">
+      <div class="comment-meta"><span class="avatar">{{ c.author[0]|upper }}</span><b>{{ c.author }}</b>
+        <span class="muted">· {{ c.created_at[5:10]|replace("-", ".") }} {{ c.created_at|hhmm }}</span></div>
+      <p>{{ c.body }}</p>
+    </div>
+    {% else %}
+    <p class="muted">아직 댓글이 없습니다. 첫 반응을 남겨보세요.</p>
+    {% endfor %}
+  </section>
+</article>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/detail.js') }}"></script>{% endblock %}

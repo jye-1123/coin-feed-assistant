@@ -1,0 +1,62 @@
+# 로드맵
+
+과제의 1주 진행 흐름에 맞춘 계획입니다. 끝난 항목은 `[x]`로 바꿉니다.
+
+## Day 0: 스캐폴딩
+
+- [x] 폴더 구조와 폴더별 README
+- [x] docs (과제 원문, 개요, 아키텍처, 로드맵)
+- [x] 더미 데이터로 동작하는 홈 화면 (게이지, 피드, 챗봇 팝업 스텁)
+- [x] 전체 패키지 목록(requirements.txt)과 Docker 개발 환경
+- [x] 홈 피드 개편 (하이라이트, 인기 소식, 키워드 이슈, 필터, 날짜별 속보, 마켓)
+- [x] 게시글 상세 화면, 댓글 작성과 호재/악재 반응
+
+## Day 1: 게시판 웹앱 기본 구현
+
+- [x] SQLite 스키마 (SQLAlchemy `db/models.py`: posts, comments, tags, post_tags, post_coins)
+- [x] seed data 33개 (`data/seed/posts.json`), 시드 스크립트, 비어 있으면 자동 시드
+- [x] API: 목록, 상세, 작성, 댓글 (+ 반응). 입력 검증과 오류 응답
+- [x] 화면: 목록(홈 피드, 작성자·태그·작성일), 상세, 작성
+- [ ] prices 테이블은 시세 수집(Day 2 이후)과 함께
+- 확인: 목록, 상세, 작성, 댓글 API와 화면이 동작한다
+
+## Day 2: LLM API 연결과 RAG 준비
+
+- [ ] LangChain + Gemini로 단순 LLM 호출
+- [ ] 번역·요약·감성 분류 프롬프트 (structured output, JSON)
+- [ ] 게시글 → RAG 문서 변환 (제목, 본문, 태그, 댓글), chunk 분할
+- [ ] (선택) collector: RSS 1개에서 수집 → 번역·요약 → 저장
+- 확인: 단순 LLM 호출이 되고, 게시글을 RAG 문서로 변환한다
+
+## Day 3: RAG 질의응답 구현
+
+- [ ] embedding 생성과 Chroma 저장
+- [ ] top-k 검색, 유사도 기준 미달이면 "근거 부족" 답변
+- [ ] `POST /api/rag/ask`: 답변 + 참고 게시글 ID, 제목
+- [ ] 챗봇 팝업을 API에 연결
+- 확인: 질문에 대해 관련 게시글과 출처 있는 답변이 나온다
+
+## Day 4: MCP tool 구현
+
+- [ ] `search_posts`, `get_post`, `suggest_tags` (+ `get_price`, `get_sentiment_stats`, `detect_duplicate`)
+- [ ] 입력값 검증, 오류 응답, 호출 로그
+- [ ] tool 테스트 코드 또는 로컬 스크립트
+- 확인: 게시글 검색, 상세 조회, 태그 추천 등 tool 3개가 동작한다
+
+## Day 5: Agent와 통합 시나리오 구현
+
+- [ ] 요청 유형 분류 (최소 4가지)
+- [ ] 최대 반복 횟수, 같은 tool 반복 방지, 실패 이유 반영, 사용 tool 표시, 실행 로그
+- [ ] `POST /api/agent/run`
+- [ ] 작성 화면 "AI로 점검" 버튼
+- [ ] README 완성: 테스트 질문 5개와 결과, 배운 점, 한계점
+- 확인: 브라우저에서 Agent가 tool을 사용해 최종 제안을 만든다
+
+## 과제 이후
+
+미뤄 둔 UI/UX 개선은 [backlog.md](backlog.md)에 모아 둡니다.
+
+
+- 30분 주기 실제 수집 안정화, 무료 API 한도 관리
+- 주식, 금, 은, 부동산으로 확장
+- 실시간 채팅방 (종토방)
