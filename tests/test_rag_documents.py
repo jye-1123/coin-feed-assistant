@@ -111,7 +111,7 @@ def test_hash_is_stable_and_changes_with_content():
     assert a.content_hash != c.content_hash
 
 
-def test_all_seed_posts_convert(app):
+def test_all_fixture_posts_convert(app):
     docs = load_documents_from_db()
     assert len(docs) >= 30
     assert len({d.doc_id for d in docs}) == len(docs)

@@ -11,9 +11,11 @@
 | --- | --- | --- |
 | `aliases.py` | 코인 별칭 정규화 (ETH = 이더리움 = Ethereum) | 완료 |
 | `documents.py` | 게시글 → Document(text + metadata) | 완료 |
-| `chunking.py` | Document → chunk | 예정 |
-| `embedding.py`, `index.py` | 임베딩 API + Chroma 저장 | 예정 |
-| `ask.py` | 검색 + 인용 답변 | 예정 |
+| `chunking.py` | Document → chunk (500자, 문장 경계) | 완료 |
+| `embedding.py`, `index.py` | 임베딩 API(gemini-embedding-2, 768차원) + Chroma 증분 색인 | 완료 |
+| `retrieve.py`, `tune.py` | top-k 검색, 임계값 측정 | 완료 |
+| `prompt.py`, `llm.py`, `ask.py`, `service.py` | 인용 프롬프트, Gemini 호출, 출처 검증, 호출 제한/캐시 | 완료 |
+| `evaluate.py` | 질문 세트 종단 평가 | 완료 |
 
 규칙
 - 임베딩 모델은 한 번 정하면 바꾸지 않습니다. 바꾸면 전체 재색인이 필요합니다.

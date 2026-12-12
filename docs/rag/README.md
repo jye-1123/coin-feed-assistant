@@ -5,7 +5,7 @@ LangChain 없이 RAG를 단계별로 직접 만들면서, 단계마다 개념, �
 
 ```text
 게시글(DB)
-  │ 1. 문서 변환        rag/documents.py, rag/aliases.py   ← 지금 여기
+  │ 1. 문서 변환        rag/documents.py, rag/aliases.py
   ▼
 Document(text + metadata)
   │ 2. 청킹             rag/chunking.py
@@ -22,12 +22,14 @@ Chunk 여러 개
 POST /api/rag/ask
 ```
 
+단계 2~5의 상세 설명은 코드 주석(핵심 로직마다 한국어)과 측정 결과 문서([docs/tests/rag](../tests/rag/README.md))에 있습니다.
+
 | 단계 | 문서 | 상태 |
 | --- | --- | --- |
 | 1 | [01-documents.md](01-documents.md) 게시글 → 문서 변환 | 완료 |
-| 2 | 청킹 | 예정 |
-| 3 | 임베딩 + Chroma | 예정 |
-| 4 | top-k 검색 + 임계값 | 예정 |
-| 5 | 인용 프롬프트 + 답변 API | 예정 |
+| 2 | 청킹 (`rag/chunking.py`) | 완료, 테스트 요약은 [docs/tests/rag](../tests/rag/README.md) |
+| 3 | 임베딩 + Chroma (`rag/embedding.py`, `rag/index.py`) | 완료 |
+| 4 | top-k 검색 + 임계값 (`rag/retrieve.py`) | 완료 |
+| 5 | 인용 프롬프트 + 답변 API (`rag/ask.py`) | 완료 |
 
 테스트는 모두 오프라인으로 돕니다. LLM과 임베딩 호출은 3단계부터 가짜(mock)로 바꿔 끼울 수 있게 만듭니다.

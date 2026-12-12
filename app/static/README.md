@@ -5,5 +5,5 @@
 - `js/feed.js`: 홈 피드의 펼쳐보기, 키워드 롤링, 필터 (브라우저 안에서만 동작).
 - `js/write.js`: 글쓰기 저장 (`POST /api/posts`), 검증 오류 표시, "AI로 점검" 스텁.
 - `js/detail.js`: 상세 화면의 호재/악재 반응, 댓글 작성 (fetch로 API 호출), 공유, AI 분석 스텁.
+- `js/market.js`: 마켓 탭. `/api/market/tickers`를 5초마다 불러 시세표를 채우고, 행을 누르면 TradingView 차트 위젯을 그 코인으로 바꿉니다.
 
-차트는 라이브러리 없이 SVG polyline으로 그립니다 (`dummy_data.sparkline_points`).

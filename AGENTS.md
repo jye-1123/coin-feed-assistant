@@ -20,7 +20,7 @@
 ## 규칙
 
 - 언어: 문서와 UI 문구는 한국어, 코드·식별자·커밋 메시지는 영어.
-- Python 3.11+, Flask, SQLite, Chroma, LangChain.
+- Python 3.11+, Flask, SQLite, Chroma, google-genai (Gemini 직접 호출, RAG는 LangChain 없이 직접 구현).
 - 폴더 역할을 지킵니다. 라우트(`app/routes/`)는 얇게, DB는 `db/`, RAG는 `rag/`, tool은 `mcp_server/`, 판단 로직은 `agent/`.
 - 감성 값은 `bullish` / `bearish` / `neutral` (화면 표시는 호재/악재/중립). 색은 호재=빨강, 악재=파랑.
 - 임베딩 모델을 바꾸지 않습니다 (바꾸면 전체 재색인).

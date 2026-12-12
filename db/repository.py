@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from db.models import Base, Comment, Post, PostCoin, Tag
 from db.session import SessionLocal
 
-KST = timezone(timedelta(hours=9))  # 화면과 시드 데이터는 한국 시간 기준
+KST = timezone(timedelta(hours=9))  # 화면과 저장 시간은 한국 시간 기준
 
 SENTIMENTS = ("bullish", "bearish", "neutral")
 REACTION_TYPES = ("bullish", "bearish")

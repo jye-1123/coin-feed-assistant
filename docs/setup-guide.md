@@ -265,7 +265,7 @@ FLASK_DEBUG=1
 LLM_PROVIDER=gemini
 GOOGLE_API_KEY=
 ANTHROPIC_API_KEY=
-EMBEDDING_MODEL=models/text-embedding-004
+EMBEDDING_MODEL=gemini-embedding-2
 ...
 ```
 
@@ -286,7 +286,6 @@ GOOGLE_API_KEY=AIza로시작하는키값
 | --- | --- | --- |
 | `GOOGLE_API_KEY` | Google AI Studio: https://aistudio.google.com/apikey | Gemini 무료 등급으로 시작. Google 계정 로그인 → **Create API key** |
 | `ANTHROPIC_API_KEY` | Anthropic Console: https://console.anthropic.com/ | Claude로 바꿀 때만 필요. 유료 크레딧 필요 |
-| `CRYPTOPANIC_API_KEY` | https://cryptopanic.com/developers/api/ | 뉴스 수집 단계에서 선택 사항 |
 
 무료 등급의 호출 한도와 조건은 자주 바뀝니다. 발급할 때 각 사이트의 현재 안내를 확인하세요.
 
@@ -321,7 +320,7 @@ docker compose up --build
 
 무슨 일이 일어나나:
 1. `python:3.12-slim` 이미지를 받습니다 (처음 한 번).
-2. `requirements.txt`의 패키지를 이미지 안에 설치합니다. **처음엔 몇 분 걸립니다** (LangChain, Chroma 등이 큼).
+2. `requirements.txt`의 패키지를 이미지 안에 설치합니다. **처음엔 몇 분 걸립니다** (Chroma 등이 큼).
 3. 컨테이너 `coin-feed-web`을 띄우고 Flask 서버를 5000번 포트로 실행합니다.
 
 **기대 결과**: 마지막 부분에 아래와 비슷한 로그가 나오고 멈춰 있습니다 (서버가 계속 실행 중인 상태).
@@ -409,27 +408,23 @@ docker compose up
 docker compose build --no-cache
 ```
 
-### 4-9. DB와 시드 데이터 ✅ 검증됨
+### 4-9. DB와 뉴스 수집 ⚠️ 수집은 미검증 (네트워크가 있는 PC에서 처음 실행해 확인 필요)
 
 게시글·댓글·반응은 SQLite 파일(컨테이너 안 `/data/db/coin_feed.db`, `db-data` 볼륨)에 저장됩니다.
 
-- **처음 실행할 때 자동 시드**: DB가 비어 있으면 앱이 시작하면서 `data/seed/posts.json`의 더미 게시글 33개를 넣습니다. 따로 할 일은 없습니다.
+- **처음 실행하면 DB가 비어 있습니다**: 앱은 테이블만 만들고 게시글은 넣지 않습니다. 홈에 "아직 게시글이 없습니다"가 보이면 정상입니다.
+- **실제 뉴스 수집** (RSS → DB 저장 → Chroma 색인):
+
+```powershell
+docker compose exec web python -m collector.run
+```
+
+**기대 결과** (숫자는 그때그때 다름): 피드별 건수 로그 다음에 `수집 60건 → 새 글 60, 중복 0, 피드 실패 0 | 색인: 추가 60, ...`
+다시 실행하면 `새 글 0, 중복 60`처럼 중복이 걸러지고, 색인은 `건너뜀`이 늘어납니다 (임베딩 API 호출 0).
+
+- 색인 없이 수집만: `python -m collector.run --no-index` / 키 없이 연습: `--fake`
+- 기록은 `logs/collector.log`에도 남습니다.
 - **작성한 글과 댓글은 남습니다**: `docker compose down` 후 다시 `up`해도 그대로입니다 (볼륨에 저장).
-- 확인:
-
-```powershell
-docker compose exec web python -m db.seed
-```
-
-**기대 결과**: 이미 데이터가 있으면 `skipped: 33 posts already exist` (글을 더 썼다면 숫자가 더 큼).
-
-- **시드 상태로 되돌리기** (작성한 글·댓글·반응이 모두 지워짐):
-
-```powershell
-docker compose exec web python -m db.seed --reset
-```
-
-**기대 결과**: `seeded 33 posts`
 
 - **테이블 구조(스키마)가 바뀌는 업데이트를 받았을 때**: 지금은 자동 마이그레이션 도구가 없어서, 기존 DB 파일은 새 컬럼을 모릅니다. 4-10의 `docker compose down -v`로 볼륨을 지우고 다시 `up`하세요. 스키마가 바뀌는 PR에는 그렇게 적어 둡니다.
 
@@ -442,7 +437,7 @@ SQLite DB와 Chroma 벡터 저장소는 Docker 볼륨(`db-data`, `chroma-data`)�
 docker compose down -v
 ```
 
-> ⚠️ `-v`는 DB와 임베딩 데이터를 **영구 삭제**합니다. seed data는 다시 넣을 수 있지만, 수집한 뉴스와 임베딩은 다시 만들어야 합니다 (임베딩은 API 호출 비용/한도를 씁니다).
+> ⚠️ `-v`는 DB와 임베딩 데이터를 **영구 삭제**합니다. 수집한 뉴스와 임베딩은 다시 만들어야 합니다 (`python -m collector.run`) (임베딩은 API 호출 비용/한도를 씁니다).
 
 볼륨 목록 확인:
 
@@ -724,11 +719,11 @@ git stash pop      # 보관한 수정 내용 되돌리기
 - `docker compose up --build`로 이미지 빌드 및 실행 (검증 환경 네트워크 때문에 빌드 시 프록시 인증서만 추가, 6-6 참고)
 - http://localhost:5000 응답 200
 - `docker compose exec web pytest` → 22 passed (Day 1 기준)
-- 컨테이너 안에서 `langchain`, `langchain_google_genai`, `langchain_anthropic`, `langchain_chroma`, `chromadb`, `mcp`, `feedparser`, `apscheduler`, `requests` import 성공
+- 컨테이너 안에서 `google.genai`, `chromadb`, `mcp`, `feedparser`, `apscheduler`, `requests` import 성공
 - 컨테이너 환경 변수 `DATABASE_PATH=/data/db/coin_feed.db`, `/data/db`, `/data/chroma` 볼륨 존재 확인
 - 레포 폴더에 `.env`가 있는 상태로 빌드해도 이미지 안에 `.env` 없음 확인
 - `.env`의 값이 실행할 때 컨테이너 환경 변수로 주입됨 확인
-- 자동 시드(33개), `docker compose down` 후 다시 `up`해도 작성한 글 유지, `python -m db.seed` 확인
+- `docker compose down` 후 다시 `up`해도 작성한 글 유지 확인 (당시엔 자동 시드 33개가 있었으나 이후 제거되고 수집기로 대체)
 - `docker compose ps`, `restart`, `logs --tail`, `exec web bash`, `exec web pip list`, `docker volume ls` 동작 확인
 - `docker compose down -v`로 정리
 

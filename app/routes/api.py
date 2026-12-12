@@ -5,14 +5,26 @@
 - POST /api/posts                    게시글 작성
 - POST /api/posts/<id>/comments      댓글 작성
 - POST /api/posts/<id>/reactions     호재/악재 반응 (과제 외 추가)
-- POST /api/rag/ask                  Day 3
+- POST /api/rag/ask                  질문 → 근거 있는 답변 (RAG)
+- GET  /api/market/tickers           마켓 탭 시세 (업비트 원화, 3초 캐시)
 - POST /api/agent/run                Day 5
 
 오류 응답 형식: {"error": "<code>", "message": "<한국어 설명>"}
 """
-from flask import Blueprint, jsonify, request
+import logging
+import threading
 
+from flask import Blueprint, current_app, jsonify, request
+
+from app.market import MarketUnavailable, TickerCache
 from db import repository as repo
+from rag.embedding import UpstreamError
+from rag.index import IndexMismatchError
+from rag.retrieve import IndexEmptyError, QuestionError
+from rag.service import NotConfigured, RagService, RateLimited
+
+logger = logging.getLogger(__name__)
+_rag_build_lock = threading.Lock()
 
 bp = Blueprint("api", __name__)
 
@@ -70,11 +82,81 @@ def create_reaction(post_id: int):
     return jsonify(reactions) if reactions else not_found()
 
 
-@bp.post("/rag/ask")
-def rag_ask():
-    return error("not_implemented", "Day 3에 구현 예정입니다.", 501)
-
-
 @bp.post("/agent/run")
 def agent_run():
     return error("not_implemented", "Day 5에 구현 예정입니다.", 501)
+
+
+# ---------- 마켓 시세 ----------
+
+def _ticker_cache() -> TickerCache:
+    """앱마다 캐시 하나. 테스트는 app.extensions["ticker_cache"]에 가짜 fetch를 쓴 캐시를 넣습니다."""
+    return current_app.extensions.setdefault("ticker_cache", TickerCache())
+
+
+@bp.get("/market/tickers")
+def market_tickers():
+    """마켓 탭 시세표. 브라우저가 5초마다 부르지만 업비트 호출은 캐시 덕분에 최대 3초에 1번입니다."""
+    try:
+        return jsonify(_ticker_cache().get())
+    except MarketUnavailable:
+        return error("upstream_unavailable", "업비트 시세를 지금 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.", 503)
+
+
+# ---------- RAG ----------
+
+def _rag_service() -> RagService:
+    """RAG 서비스를 첫 질문 때 만듭니다. 키가 없어도 게시판 API는 정상이어야 하므로 서버 시작 때 만들지 않습니다.
+
+    테스트는 app.extensions["rag_service"]에 가짜 서비스를 미리 넣어 둡니다.
+    """
+    svc = current_app.extensions.get("rag_service")
+    if svc is not None:
+        return svc
+    with _rag_build_lock:
+        svc = current_app.extensions.get("rag_service")
+        if svc is None:
+            import chromadb
+
+            from rag.index import build_embedder, chroma_path, open_collection
+            from rag.llm import GeminiLLM
+
+            try:
+                embedder, llm = build_embedder(fake=False), GeminiLLM()
+            except UpstreamError as e:                      # 키 없음, 종료된 모델 설정
+                raise NotConfigured(str(e)) from None
+            client = chromadb.PersistentClient(path=chroma_path())
+            svc = RagService(embedder, llm, lambda emb: open_collection(client, emb))
+            current_app.extensions["rag_service"] = svc
+        return svc
+
+
+@bp.post("/rag/ask")
+def rag_ask():
+    """질문 하나에 대해 저장된 게시글을 근거로 답합니다. 본문: {"question": "..."}"""
+    data = _json_body()
+    question = data.get("question") if isinstance(data, dict) else None
+    if not isinstance(question, str):
+        raise repo.ValidationError('요청 본문에 문자열 "question"이 필요합니다.')
+    try:
+        return jsonify(_rag_service().ask(question))
+    except QuestionError as e:
+        return error("invalid_input", str(e), 400)
+    except RateLimited as e:
+        resp, status = error("rate_limited", str(e), 429)
+        resp.headers["Retry-After"] = str(e.retry_after)
+        return resp, status
+    except IndexEmptyError as e:
+        return error("index_empty", str(e), 503)
+    except IndexMismatchError as e:
+        return error("index_mismatch", str(e), 503)
+    except NotConfigured as e:
+        logger.error("RAG not configured: %s", e)
+        return error("not_configured", f"AI 도우미 설정이 필요합니다: {e}", 503)
+    except UpstreamError as e:
+        logger.error("RAG upstream error (code=%s): %s", e.code, e)    # 자세한 내용은 로그에만 (키는 이미 가려져 있음)
+        if e.code == 429:
+            return error("rate_limited", "AI 서비스 이용 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.", 429)
+        if e.code in (401, 403):
+            return error("not_configured", "AI 서비스 인증에 실패했습니다. 서버의 API 키 설정을 확인해 주세요.", 503)
+        return error("upstream_error", "AI 서비스 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.", 502)
