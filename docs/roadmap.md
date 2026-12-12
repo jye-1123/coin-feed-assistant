@@ -24,7 +24,8 @@
 
 - [ ] LangChain + Gemini로 단순 LLM 호출
 - [ ] 번역·요약·감성 분류 프롬프트 (structured output, JSON)
-- [ ] 게시글 → RAG 문서 변환 (제목, 본문, 태그, 댓글), chunk 분할
+- [x] 게시글 → RAG 문서 변환 (제목, 본문, 태그, 댓글), 코인 별칭 정규화 ([docs/rag/01](rag/01-documents.md))
+- [ ] chunk 분할
 - [ ] (선택) collector: RSS 1개에서 수집 → 번역·요약 → 저장
 - 확인: 단순 LLM 호출이 되고, 게시글을 RAG 문서로 변환한다
 
